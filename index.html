@@ -89,27 +89,36 @@
             <div><p class="eyebrow">Computer Architecture and System Design</p><h2 id="research-title">Research Interests</h2></div>
           </div>
           <ul class="research-grid">
-            <li class="research-topic">DRAM, memory systems, and processing-in-memory</li>
-            <li class="research-topic">Architectural modeling and design-space exploration</li>
-            <li class="research-topic">Energy-efficient and heterogeneous computer systems for machine learning</li>
+            <li class="research-topic">DRAM, memory systems, RowHammer, and processing-in-memory</li>
+            <li class="research-topic">Architectural modeling and design-space exploration for hardware specialization</li>
+            <li class="research-topic">Energy-efficient and high-performance heterogeneous systems for machine learning</li>
+            <li class="research-topic">Chiplet-based architectures and sustainable computing systems</li>
           </ul>
-          <section class="mvdram-demo" id="mvdram" aria-labelledby="mvdram-heading">
-            <h3 id="mvdram-heading">How MVDRAM computes inside DRAM</h3>
-            <div class="mvdram-slides" role="group" aria-labelledby="mvdram-heading">
-              <button type="button" class="mvdram-slide" data-title="Data movement bottlenecks LLM inference" aria-label="Data movement bottlenecks LLM inference">
-                <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/processor.mp4"></video>
-                <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/processor.jpg">
-              </button>
-              <button type="button" class="mvdram-slide" data-title="MVDRAM performs matrix-vector multiplication within DRAM" aria-label="MVDRAM performs matrix-vector multiplication within DRAM">
-                <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/pud.mp4"></video>
-                <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/pud.jpg">
-              </button>
-              <button type="button" class="mvdram-slide" data-title="PuD repurposes DRAM cells for computation" aria-label="PuD repurposes DRAM cells for computation">
-                <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/maj3.mp4"></video>
-                <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/maj3.jpg">
-              </button>
-            </div>
-          </section>
+        </div>
+      </section>
+
+      <section class="mvdram-demo section-space" id="mvdram" aria-labelledby="mvdram-heading">
+        <div class="container">
+          <div class="section-heading"><h2 id="mvdram-heading">Research: Processing-using-DRAM</h2></div>
+          <h3>Why PuD?</h3>
+          <ol type="i" class="pud-motivation">
+            <li>Repurpose DRAM cell arrays as high-density parallel compute engines for post-Moore computer architectures.</li>
+            <li>Reduce data movement for machine learning and database workloads with low arithmetic intensity.</li>
+          </ol>
+          <div class="mvdram-slides" role="group" aria-labelledby="mvdram-heading">
+            <button type="button" class="mvdram-slide" data-title="Data movement bottlenecks LLM inference" aria-label="Data movement bottlenecks LLM inference">
+              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/processor.mp4"></video>
+              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/processor.jpg">
+            </button>
+            <button type="button" class="mvdram-slide" data-title="MVDRAM performs matrix-vector multiplication within DRAM" aria-label="MVDRAM performs matrix-vector multiplication within DRAM">
+              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/pud.mp4"></video>
+              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/pud.jpg">
+            </button>
+            <button type="button" class="mvdram-slide" data-title="PuD repurposes DRAM cells for computation" aria-label="PuD repurposes DRAM cells for computation">
+              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/maj3.mp4"></video>
+              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/maj3.jpg">
+            </button>
+          </div>
         </div>
       </section>
 
