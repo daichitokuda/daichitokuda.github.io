@@ -98,6 +98,19 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: 41px; line-height: 
 .research-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 35px; margin: 0; padding: 0; list-style: none; }
 .research-topic { position: relative; border-top: 1px solid #c4d4b8; padding-top: 20px; color: #354d31; font-size: 17px; font-weight: 500; line-height: 1.8; }
 
+.mvdram-demo { margin-top: 32px; }
+.mvdram-demo h3 { margin-bottom: 14px; font: 600 22px/1.3 var(--serif); }
+.mvdram-slides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); }
+.mvdram-slide { grid-column: span 2; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid #c4d4b8; border-radius: 5px; background: #f3f5f2; }
+.mvdram-slide:last-child { grid-column: 2 / span 2; }
+.mvdram-slide[aria-current="step"] { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+.mvdram-slide video, .mvdram-slide img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 4px; pointer-events: none; }
+.mvdram-slide.show-frame img { visibility: hidden; }
+@media (max-width: 760px) {
+  .mvdram-slides { grid-template-columns: minmax(0, 1fr); }
+  .mvdram-slide, .mvdram-slide:last-child { grid-column: 1; }
+}
+
 .publications-section.container { width: min(1240px, calc(100% - 96px)); }
 .publications-section h2 { font-size: 46px; }
 .publication-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }

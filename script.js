@@ -89,3 +89,76 @@ window.addEventListener("resize", () => {
 
 updateNavigation();
 document.querySelector("#copyright-year").textContent = String(new Date().getFullYear());
+
+function initializeResearchSlides() {
+  const strip = document.querySelector('.mvdram-slides');
+  const slides = Array.from(strip.querySelectorAll('.mvdram-slide'));
+  const videos = slides.map(slide => slide.querySelector('video'));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let wantsPlay = !motion.matches;
+  let visible = !('IntersectionObserver' in window);
+  let request = 0;
+
+  function labelSlides() {
+    slides.forEach((slide, i) => {
+      const active = current === i;
+      const action = active ? (wantsPlay ? 'Pause' : 'Resume') : 'Play from the beginning';
+      const label = slide.dataset.title + '. ' + action;
+      slide.setAttribute('aria-current', active ? 'step' : 'false');
+      slide.setAttribute('aria-label', label);
+      slide.title = label;
+    });
+  }
+
+  function sync() {
+    const id = ++request;
+    const video = videos[current];
+    labelSlides();
+    if (!wantsPlay || !visible || document.hidden) {
+      video.pause();
+      return;
+    }
+    video.play().catch(error => {
+      if (request === id && error.name !== 'AbortError') {
+        wantsPlay = false;
+        labelSlides();
+      }
+    });
+  }
+
+  function start(index) {
+    const previous = current;
+    current = index;
+    videos[previous].pause();
+    slides[previous].classList.remove('show-frame');
+    videos[index].currentTime = 0;
+    wantsPlay = true;
+    sync();
+  }
+
+  slides.forEach((slide, i) => {
+    slide.addEventListener('click', () => {
+      if (i !== current) { start(i); return; }
+      wantsPlay = !wantsPlay;
+      sync();
+    });
+    videos[i].addEventListener('playing', () => {
+      if (i === current) slide.classList.add('show-frame');
+    });
+    videos[i].addEventListener('ended', () => {
+      if (i === current && videos[i].ended && wantsPlay) start((i + 1) % slides.length);
+    });
+  });
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', () => { if (motion.matches) { wantsPlay = false; sync(); } });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(strip);
+  }
+  sync();
+}
+
+initializeResearchSlides();
