@@ -91,80 +91,185 @@ updateNavigation();
 document.querySelector("#copyright-year").textContent = String(new Date().getFullYear());
 
 function initializeResearchSlides() {
-  const slides = Array.from(document.querySelectorAll('#mvdram .mvdram-slide'));
-  const videos = slides.map(slide => slide.querySelector('video'));
+  const template = document.querySelector('#pud-control-template');
+  const clips = Array.from(document.querySelectorAll('.pud-player'), player => {
+    const video = player.querySelector('video');
+    const controls = template.content.firstElementChild.cloneNode(true);
+    const toggle = controls.querySelector('.pud-toggle');
+    const seek = controls.querySelector('.pud-seek');
+    const clock = controls.querySelector('.pud-time');
+    const title = video.getAttribute('aria-label');
+    seek.setAttribute('aria-label', 'Playback position for ' + title);
+    controls.addEventListener('pointerdown', () => controls.classList.add('pointer-focus'));
+    controls.addEventListener('keydown', () => controls.classList.remove('pointer-focus'));
+    controls.addEventListener('focusout', event => {
+      if (!controls.contains(event.relatedTarget)) controls.classList.remove('pointer-focus');
+    });
+    player.append(controls);
+    // Keep the illustrated preview available when another clip is selected.
+    player.style.backgroundImage = 'url("' + video.poster + '")';
+    video.removeAttribute('poster');
+    video.controls = false;
+    video.tabIndex = -1;
+    player.classList.add('enhanced');
+    return { player, video, toggle, seek, clock, title };
+  });
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const observeVisibility = 'IntersectionObserver' in window;
-  const visibleSlides = new Set();
-  let current = 0;
+  const visible = new Set();
+  let active = clips[0];
   let wantsPlay = !motion.matches;
+  let scrubbing = false;
   let request = 0;
 
-  function labelSlides() {
-    slides.forEach((slide, i) => {
-      const active = current === i;
-      const action = active ? (wantsPlay ? 'Pause' : 'Resume') : 'Play from the beginning';
-      const label = slide.dataset.title + '. ' + action;
-      slide.setAttribute('aria-current', active ? 'step' : 'false');
-      slide.setAttribute('aria-label', label);
-      slide.title = label;
-    });
+  function timeLabel(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  }
+
+  function updateTimeline(clip) {
+    const duration = Number.isFinite(clip.video.duration) ? clip.video.duration : 0;
+    const time = clip === active ? Math.min(clip.video.currentTime, duration) : 0;
+    clip.seek.disabled = duration === 0;
+    clip.seek.max = duration;
+    clip.seek.value = time;
+    clip.seek.style.setProperty('--played', (duration ? 100 * time / duration : 0) + '%');
+    clip.clock.textContent = duration ? timeLabel(time) + ' / ' + timeLabel(duration) : '0:00';
+    clip.seek.setAttribute('aria-valuetext', clip.clock.textContent);
+  }
+
+  function labelControls() {
+    for (const clip of clips) {
+      const playing = clip === active && wantsPlay;
+      clip.player.classList.toggle('is-active', clip === active);
+      clip.toggle.classList.toggle('is-playing', playing);
+      clip.toggle.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + clip.title);
+    }
   }
 
   function sync() {
     const id = ++request;
-    const video = videos[current];
-    labelSlides();
-    if (!wantsPlay || document.hidden || (observeVisibility && !visibleSlides.has(slides[current]))) {
-      video.pause();
+    labelControls();
+    if (!wantsPlay || scrubbing || document.hidden || (observeVisibility && !visible.has(active.player))) {
+      active.video.pause();
       return;
     }
-    video.play().catch(error => {
-      if (request === id && error.name !== 'AbortError') {
+    active.video.play().catch(error => {
+      if (id === request && error.name !== 'AbortError') {
         wantsPlay = false;
-        labelSlides();
+        labelControls();
       }
     });
   }
 
-  function start(index) {
-    const previous = current;
-    current = index;
-    videos[previous].pause();
-    slides[previous].classList.remove('show-frame');
-    videos[index].currentTime = 0;
+  function select(clip) {
+    if (clip === active) return;
+    const previous = active;
+    previous.video.pause();
+    previous.player.classList.remove('show-frame', 'is-scrubbing');
+    scrubbing = false;
+    active = clip;
+    updateTimeline(previous);
+  }
+
+  function start(clip) {
+    select(clip);
+    clip.video.currentTime = 0;
     wantsPlay = true;
+    updateTimeline(clip);
     sync();
   }
 
-  slides.forEach((slide, i) => {
-    slide.addEventListener('click', () => {
-      if (i !== current) { start(i); return; }
+  function toggle(clip) {
+    if (clip !== active || clip.video.ended) {
+      start(clip);
+    } else {
       wantsPlay = !wantsPlay;
       sync();
+    }
+  }
+
+  function seekTo(clip, seconds) {
+    if (!Number.isFinite(clip.video.duration)) return;
+    if (clip !== active) {
+      select(clip);
+      wantsPlay = false;
+    }
+    const time = Math.max(0, Math.min(seconds, clip.video.duration));
+    if (time === clip.video.duration) wantsPlay = false;
+    clip.video.currentTime = time;
+    clip.player.classList.add('show-frame');
+    updateTimeline(clip);
+    sync();
+  }
+
+  function finishScrub() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    active.player.classList.remove('is-scrubbing');
+    sync();
+  }
+
+  clips.forEach((clip, index) => {
+    const { player, video, seek } = clip;
+    clip.toggle.addEventListener('click', () => toggle(clip));
+    video.addEventListener('click', () => {
+      video.focus({ preventScroll: true });
+      toggle(clip);
     });
-    videos[i].addEventListener('playing', () => {
-      if (i === current) slide.classList.add('show-frame');
+    seek.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      if (clip !== active) {
+        select(clip);
+        wantsPlay = false;
+      }
+      scrubbing = true;
+      player.classList.add('is-scrubbing');
+      sync();
     });
-    videos[i].addEventListener('ended', () => {
-      if (i === current && videos[i].ended && wantsPlay) start((i + 1) % slides.length);
+    seek.addEventListener('input', () => seekTo(clip, seek.valueAsNumber));
+    seek.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const position = seek.valueAsNumber;
+      const target = { ArrowLeft: position - 5, ArrowRight: position + 5, Home: 0, End: video.duration };
+      seekTo(clip, target[event.key]);
     });
+    for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked']) {
+      video.addEventListener(event, () => updateTimeline(clip));
+    }
+    video.addEventListener('playing', () => {
+      if (clip === active) player.classList.add('show-frame');
+    });
+    video.addEventListener('ended', () => {
+      if (clip === active && video.ended && wantsPlay && !scrubbing) start(clips[(index + 1) % clips.length]);
+    });
+    updateTimeline(clip);
   });
+
+  window.addEventListener('pointerup', finishScrub);
+  window.addEventListener('pointercancel', finishScrub);
+  window.addEventListener('blur', finishScrub);
   document.addEventListener('visibilitychange', sync);
-  motion.addEventListener('change', () => { if (motion.matches) { wantsPlay = false; sync(); } });
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      wantsPlay = false;
+      sync();
+    }
+  });
   if (observeVisibility) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.intersectionRatio >= 0.15) visibleSlides.add(entry.target);
-        else visibleSlides.delete(entry.target);
+        if (entry.intersectionRatio >= 0.15) visible.add(entry.target);
+        else visible.delete(entry.target);
       }
-      if (wantsPlay && !visibleSlides.has(slides[current]) && visibleSlides.size) {
-        start(slides.findIndex(slide => visibleSlides.has(slide)));
+      if (!scrubbing && wantsPlay && !visible.has(active.player) && visible.size) {
+        start(clips.find(clip => visible.has(clip.player)));
       } else {
         sync();
       }
     }, { threshold: 0.15 });
-    slides.forEach(slide => observer.observe(slide));
+    clips.forEach(clip => observer.observe(clip.player));
   }
   sync();
 }

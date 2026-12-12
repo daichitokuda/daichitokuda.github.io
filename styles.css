@@ -112,10 +112,69 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: 41px; line-height: 
 .pud-motivation strong { color: #5630a3; font-weight: 700; }
 .pud-motivation li + li { margin-top: 7px; }
 .pud-motivation li::marker { content: "(" counter(list-item, lower-roman) ")  "; }
-.mvdram-slide { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 1px solid #c4d4b8; border-radius: 5px; background: #fff; }
-.mvdram-slide[aria-current="step"] { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
-.mvdram-slide video, .mvdram-slide img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 4px; pointer-events: none; }
-.mvdram-slide.show-frame img { visibility: hidden; }
+.pud-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #c4d4b8;
+  border-radius: 5px;
+  background: white center / contain no-repeat;
+}
+.pud-player video { display: block; width: 100%; height: 100%; border-radius: 4px; }
+.pud-player.enhanced video { cursor: pointer; }
+.pud-player.enhanced:not(.show-frame) video { opacity: 0; }
+.pud-player.is-active { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+.pud-controls {
+  position: absolute;
+  inset: auto 5px 5px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 3px;
+  border-radius: 4px;
+  background: rgb(22 34 29 / 78%);
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.pud-player:hover .pud-controls,
+.pud-controls:focus-within:not(.pointer-focus),
+.pud-player.is-scrubbing .pud-controls { opacity: 1; pointer-events: auto; }
+.pud-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.pud-toggle span { width: 0; height: 0; border-block: 6px solid transparent; border-left: 10px solid currentColor; }
+.pud-toggle.is-playing span { width: 10px; height: 12px; border: 0; border-inline: 3px solid currentColor; }
+.pud-seek {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, white var(--played, 0%), #a6b3ab var(--played, 0%)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+.pud-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: white; }
+.pud-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: white; }
+.pud-seek::-moz-range-track { background: transparent; }
+.pud-controls :focus-visible { outline: 2px solid white; outline-offset: -2px; }
+.pud-time { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: none) {
+  .pud-player:focus-within .pud-controls { opacity: 1; pointer-events: auto; }
+  .pud-toggle, .pud-seek { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pud-controls { transition: none; }
+}
 @media (max-width: 760px) {
   .pud-pair { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
   .pud-pair > .pud-topic { grid-row: auto; grid-template-rows: auto; }
@@ -124,6 +183,10 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: 41px; line-height: 
 .publications-section.container { width: min(1240px, calc(100% - 96px)); padding-block: clamp(30px, 3.8vw, 52px); }
 .publications-section .section-heading { margin-bottom: 18px; }
 .publications-section h2 { font-size: 46px; }
+.publications-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px; }
+.representative-key { color: var(--muted); font: 500 12px/1.5 var(--sans); white-space: nowrap; }
+.work-stars { display: inline-block; color: #205c3e; font: 600 13px/1 var(--sans); letter-spacing: .03em; vertical-align: .12em; }
+.representative-key .work-stars { vertical-align: baseline; }
 .publication-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .publication-filters { display: flex; flex-wrap: wrap; gap: 5px; }
 .publication-filters button { min-height: 36px; padding: 6px 14px; color: var(--muted); border: 1px solid transparent; border-radius: 4px; background: transparent; font-size: 12px; }
