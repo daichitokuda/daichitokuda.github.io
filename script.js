@@ -91,13 +91,13 @@ updateNavigation();
 document.querySelector("#copyright-year").textContent = String(new Date().getFullYear());
 
 function initializeResearchSlides() {
-  const strip = document.querySelector('.mvdram-slides');
-  const slides = Array.from(strip.querySelectorAll('.mvdram-slide'));
+  const slides = Array.from(document.querySelectorAll('#mvdram .mvdram-slide'));
   const videos = slides.map(slide => slide.querySelector('video'));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const observeVisibility = 'IntersectionObserver' in window;
+  const visibleSlides = new Set();
   let current = 0;
   let wantsPlay = !motion.matches;
-  let visible = !('IntersectionObserver' in window);
   let request = 0;
 
   function labelSlides() {
@@ -115,7 +115,7 @@ function initializeResearchSlides() {
     const id = ++request;
     const video = videos[current];
     labelSlides();
-    if (!wantsPlay || !visible || document.hidden) {
+    if (!wantsPlay || document.hidden || (observeVisibility && !visibleSlides.has(slides[current]))) {
       video.pause();
       return;
     }
@@ -152,11 +152,19 @@ function initializeResearchSlides() {
   });
   document.addEventListener('visibilitychange', sync);
   motion.addEventListener('change', () => { if (motion.matches) { wantsPlay = false; sync(); } });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }).observe(strip);
+  if (observeVisibility) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.15) visibleSlides.add(entry.target);
+        else visibleSlides.delete(entry.target);
+      }
+      if (wantsPlay && !visibleSlides.has(slides[current]) && visibleSlides.size) {
+        start(slides.findIndex(slide => visibleSlides.has(slide)));
+      } else {
+        sync();
+      }
+    }, { threshold: 0.15 });
+    slides.forEach(slide => observer.observe(slide));
   }
   sync();
 }

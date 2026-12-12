@@ -100,36 +100,68 @@
       <section class="mvdram-demo section-space" id="mvdram" aria-labelledby="mvdram-heading">
         <div class="container">
           <div class="section-heading"><h2 id="mvdram-heading">Research: Processing-using-DRAM</h2></div>
-          <h3>Why PuD?</h3>
-          <ol type="i" class="pud-motivation">
-            <li>Repurpose DRAM cell arrays as high-density parallel compute engines for <strong>post-Moore computer architectures</strong>.</li>
-            <li><strong>Reduce data movement</strong> for machine learning and database workloads with low arithmetic intensity.</li>
-          </ol>
-          <div class="mvdram-slides" role="group" aria-labelledby="mvdram-heading">
-            <button type="button" class="mvdram-slide" data-title="Data movement bottlenecks LLM inference" aria-label="Data movement bottlenecks LLM inference">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/processor.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/processor.jpg">
-            </button>
-            <button type="button" class="mvdram-slide" data-title="MVDRAM performs matrix-vector multiplication within DRAM" aria-label="MVDRAM performs matrix-vector multiplication within DRAM">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/pud.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/pud.jpg">
-            </button>
-            <button type="button" class="mvdram-slide" data-title="PuD repurposes DRAM cells for computation" aria-label="PuD repurposes DRAM cells for computation">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/maj3.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/mvdram/maj3.jpg">
-            </button>
-            <button type="button" class="mvdram-slide" data-title="PuDGhost breaks computation isolation" aria-label="PuDGhost breaks computation isolation" aria-description="Non-operand interference changes the restored bit in C1 from its expected majority of 1 to 0. As PuD repurposes DRAM from a storage device to a computation device, the notion of isolation should extend beyond memory accesses to each computation.">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/pudghost.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/pud-research/pudghost.jpg">
-            </button>
-            <button type="button" class="mvdram-slide" data-title="Clutch compares vectors using chunked temporal coding" aria-label="Clutch compares vectors using chunked temporal coding" aria-description="Temporal coding turns a comparison into a row lookup. Splitting 5 and 6 into two-bit chunks gives three lookup results: 0, 1, and 1. Their majority is 1, so 5 is less than 6.">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/clutch.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/pud-research/clutch.jpg">
-            </button>
-            <button type="button" class="mvdram-slide" data-title="Entropt exposes latent entropy across DRAM columns" aria-label="Entropt exposes latent entropy across DRAM columns" aria-description="Interference-aware simulated annealing and finer charge control with Frac operations expose entropy. Changing two columns can shift the output probabilities of the other two, so Entropt evaluates the entire candidate pattern.">
-              <video width="1280" height="720" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/entropt.mp4"></video>
-              <img width="1280" height="720" loading="lazy" decoding="async" alt="" src="assets/pud-research/entropt.jpg">
-            </button>
+          <div class="pud-outline">
+            <div class="pud-pair">
+              <section class="pud-topic">
+                <h3><span>(A)</span> What is PuD?</h3>
+                <figure class="pud-figure">
+                  <button type="button" class="mvdram-slide" data-title="PuD repurposes DRAM cells for computation" aria-label="Play: PuD repurposes DRAM cells for computation" aria-description="Three activated rows share charge on each bitline. A sense amplifier restores the majority bit to all three cells.">
+                    <video width="1440" height="1080" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/maj3.mp4"></video>
+                    <img width="1152" height="864" loading="lazy" decoding="async" alt="" src="assets/mvdram/maj3.jpg">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/abs/2503.23817">MVDRAM (arXiv)</a></figcaption>
+                </figure>
+              </section>
+              <section class="pud-topic">
+                <h3><span>(B)</span> Why PuD?</h3>
+                <ol type="i" class="pud-motivation">
+                  <li>Repurpose DRAM cell arrays as high-density parallel compute engines for <strong>post-Moore computer architectures</strong>.</li>
+                  <li><strong>Reduce data movement</strong> for machine learning and database workloads with low arithmetic intensity.</li>
+                  <li>Compute directly inside <strong>real DRAM chips!</strong></li>
+                </ol>
+              </section>
+            </div>
+            <section class="pud-topic">
+              <h3><span>(C)</span> Challenge 1: Fast Execution Models &amp; Algorithms</h3>
+              <div class="pud-pair">
+                <figure class="pud-figure">
+                  <button type="button" class="mvdram-slide" data-title="MVDRAM performs matrix-vector multiplication within DRAM" aria-label="Play: MVDRAM performs matrix-vector multiplication within DRAM" aria-description="Compare weight transfers in processor-centric LLM inference with matrix-vector multiplication inside DRAM.">
+                    <video width="1440" height="1080" muted playsinline preload="none" aria-hidden="true" src="assets/mvdram/mvdram.mp4"></video>
+                    <img width="1152" height="864" loading="lazy" decoding="async" alt="" src="assets/mvdram/mvdram.jpg">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/abs/2503.23817">MVDRAM (arXiv)</a></figcaption>
+                </figure>
+                <figure class="pud-figure">
+                  <button type="button" class="mvdram-slide" data-title="Clutch compares values using chunked temporal coding" aria-label="Play: Clutch compares values using chunked temporal coding" aria-description="Chunked lookups reduce the number of DRAM commands while controlling the memory footprint.">
+                    <video width="1440" height="1080" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/clutch.mp4"></video>
+                    <img width="1152" height="864" loading="lazy" decoding="async" alt="" src="assets/pud-research/clutch.jpg">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/abs/2606.22812">Clutch (ICS'26)</a></figcaption>
+                </figure>
+              </div>
+            </section>
+            <div class="pud-pair">
+              <section class="pud-topic">
+                <h3><span>(D)</span> Challenge 2: Robust Computation</h3>
+                <figure class="pud-figure">
+                  <button type="button" class="mvdram-slide" data-title="PuDGhost challenges the assumption of computational isolation" aria-label="Play: PuDGhost challenges the assumption of computational isolation" aria-description="Data outside the three operand cells can change their majority result.">
+                    <video width="1440" height="1080" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/pudghost.mp4"></video>
+                    <img width="1152" height="864" loading="lazy" decoding="async" alt="" src="assets/pud-research/pudghost.jpg">
+                  </button>
+                  <figcaption><a href="https://arxiv.org/abs/2606.19119">PuDGhost (ISCA'26)</a></figcaption>
+                </figure>
+              </section>
+              <section class="pud-topic">
+                <h3><span>(E)</span> For Hardware Security Primitives: TRNG</h3>
+                <figure class="pud-figure">
+                  <button type="button" class="mvdram-slide" data-title="Entropt unlocks latent entropy for high-throughput true random number generation" aria-label="Play: Entropt unlocks latent entropy for high-throughput true random number generation" aria-description="Entropt uses column-specific patterns and finer charge levels to expose more random bitlines.">
+                    <video width="1440" height="1080" muted playsinline preload="none" aria-hidden="true" src="assets/pud-research/entropt.mp4"></video>
+                    <img width="1152" height="864" loading="lazy" decoding="async" alt="" src="assets/pud-research/entropt.jpg">
+                  </button>
+                  <figcaption><a href="posters/entropt-micro-src2026.pdf">Entropt (MICRO SRC'26 poster)</a></figcaption>
+                </figure>
+              </section>
+            </div>
           </div>
         </div>
       </section>
